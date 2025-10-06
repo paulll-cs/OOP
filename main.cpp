@@ -1,28 +1,52 @@
 #include <iostream>
-#include <stdio.h>
-#include "workshop.h"
+#include <fstream>
+#include <vector>
+#include <string>
+#include <stdexcept>
+using namespace std;
+typedef vector<int> Records;
+class RecordsManager {
+    private:
+        fstream _file;
+        string _filename;
+    public:
 
-int main(){
-    double n1 = 1;
-    double array[5] = {1,2,3,4,5};
-    double array2[9] = {1.3,2.5,7.3,-5.4,10.1,9.9,13.7,1.0,-5.6};
+    RecordsManager(string filename) : _filename(filename) {}
+    // Update read function with exception handling
+    void read(Records &records) {
+        _file.open(_filename, ios::in);
+        if (_file.is_open()){
+            string line;
+            while (getline(_file, line)) {
+                try{
+                    int value = stoi(line);
+                } catch(const std::invalid_argument& e){
+                    std::cerr<< e.what() << " error" << std::endl
+                    throw std::invalid_argument("")
+                } catch(const std::out_of_range& e){
+                    std::cerr<< e.what() << " error" << std::endl
+                    throw std::out_of_range()
+                }
+                int value = stoi(line);
+                records.push_back(value);
+            }
+            _file.close();
+        }
+    }
+};
 
-    double* ptr = &n1;
-    double* ptr2 = array;
-    double* ptr3 = array2;
+int main(int argc, char* argv[]) {
+    Records myRecords;
+    string filename = "records.txt";
+    if (argc > 1) filename = argv[1];
+    
+    RecordsManager recordM(filename);
+    recordM.read(myRecords);
+    int sum = 0;
 
-    std::cout<<n1<<'\n';
-    changeValue(ptr);
-    std::cout<<n1<<'\n';
-
-    printArray(ptr2,5);
-
-    arrayMax(ptr3,9);
-
-    double value = 5;
-    int size = 9;
-    double* dynamic_array = dynamicArray(size,value);
-
-    delete[] dynamic_array;
-
+    for (int i = 0; i < myRecords.size(); i++) {
+        sum += myRecords[i];
+    }
+    cout << sum << endl;
+    return 0;
 }
